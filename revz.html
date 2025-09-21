@@ -1,0 +1,764 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtisanAI - Local Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo h1 {
+            color: #2c3e50;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .ai-search-container {
+            position: relative;
+            flex-grow: 1;
+            max-width: 500px;
+        }
+
+        .ai-search {
+            width: 100%;
+            padding: 15px 20px 15px 50px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            background: #f8f9fa;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .ai-search:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-size: 20px;
+        }
+
+        .user-menu {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: #2c3e50;
+            border: 2px solid #e0e6ed;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            height: fit-content;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-section {
+            margin-bottom: 30px;
+        }
+
+        .filter-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-option:hover {
+            background: #f8f9fa;
+        }
+
+        .filter-option input {
+            accent-color: #667eea;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            height: 200px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image::after {
+            content: '🎨';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            opacity: 0.7;
+        }
+
+        .ai-recommendation {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .artisan-name {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 12px;
+        }
+
+        .product-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 15px;
+        }
+
+        .product-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            background: #ecf0f1;
+            color: #34495e;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .ai-assistant {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .ai-assistant:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .ai-assistant::after {
+            content: '🤖';
+            font-size: 24px;
+        }
+
+        .chat-bubble {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 20px 20px 5px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 250px;
+            display: none;
+            z-index: 999;
+        }
+
+        .stats-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">AI</div>
+                    <h1>ArtisanAI</h1>
+                </div>
+                
+                <div class="ai-search-container">
+                    <div class="search-icon">🔍</div>
+                    <input type="text" class="ai-search" placeholder="Ask AI: 'Find handmade pottery for my kitchen'..." id="searchInput">
+                </div>
+                
+                <div class="user-menu">
+                    <button class="btn btn-secondary">Sell Your Art</button>
+                    <button class="btn btn-primary">Sign In</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number">1,247</div>
+                <div class="stat-label">Local Artisans</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8,932</div>
+                <div class="stat-label">Unique Items</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">98%</div>
+                <div class="stat-label">AI Match Rate</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4.9★</div>
+                <div class="stat-label">Customer Rating</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="filter-section">
+                    <h3 class="filter-title">
+                        AI Smart Filters
+                        <span class="ai-badge">SMART</span>
+                    </h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" checked>
+                            <span>Recommended for You</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Local Artists (5mi)</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Trending Now</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3 class="filter-title">Categories</h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Pottery & Ceramics</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Handwoven Textiles</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Wood Crafts</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Jewelry & Accessories</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Art & Paintings</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3 class="filter-title">Price Range</h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>Under $25</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>$25 - $100</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>$100 - $500</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox">
+                            <span>$500+</span>
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="products-grid" id="productsGrid">
+                <!-- Products will be dynamically generated here -->
+            </main>
+        </div>
+    </div>
+
+    <div class="ai-assistant pulse" id="aiAssistant"></div>
+    <div class="chat-bubble" id="chatBubble">
+        Hi! I'm your AI shopping assistant. I can help you find the perfect handmade items based on your style and preferences! 🎨
+    </div>
+
+    <script>
+        // Sample product data with AI features
+        const products = [
+            {
+                id: 1,
+                title: "Handcrafted Ceramic Vase",
+                artisan: "Sarah's Pottery Studio",
+                price: "$89",
+                tags: ["ceramic", "home-decor", "eco-friendly"],
+                aiRecommended: true,
+                category: "pottery"
+            },
+            {
+                id: 2,
+                title: "Woven Wool Blanket",
+                artisan: "Mountain Weavers Co.",
+                price: "$245",
+                tags: ["wool", "blanket", "handwoven"],
+                aiRecommended: false,
+                category: "textiles"
+            },
+            {
+                id: 3,
+                title: "Reclaimed Wood Coffee Table",
+                artisan: "Urban Woodworks",
+                price: "$420",
+                tags: ["wood", "furniture", "reclaimed"],
+                aiRecommended: true,
+                category: "wood"
+            },
+            {
+                id: 4,
+                title: "Silver Wire Wrapped Earrings",
+                artisan: "Moonlight Jewelry",
+                price: "$65",
+                tags: ["jewelry", "silver", "handmade"],
+                aiRecommended: false,
+                category: "jewelry"
+            },
+            {
+                id: 5,
+                title: "Abstract Canvas Painting",
+                artisan: "ColorSplash Arts",
+                price: "$380",
+                tags: ["painting", "canvas", "abstract"],
+                aiRecommended: true,
+                category: "art"
+            },
+            {
+                id: 6,
+                title: "Hand-thrown Dinner Set",
+                artisan: "Clay & Fire Studio",
+                price: "$156",
+                tags: ["ceramic", "dinnerware", "set"],
+                aiRecommended: false,
+                category: "pottery"
+            },
+            {
+                id: 7,
+                title: "Macramé Wall Hanging",
+                artisan: "Boho Craft Corner",
+                price: "$78",
+                tags: ["macrame", "wall-art", "boho"],
+                aiRecommended: true,
+                category: "textiles"
+            },
+            {
+                id: 8,
+                title: "Leather Journal Cover",
+                artisan: "Heritage Leather Co.",
+                price: "$95",
+                tags: ["leather", "journal", "handstitched"],
+                aiRecommended: false,
+                category: "accessories"
+            }
+        ];
+
+        // AI-powered search responses
+        const aiResponses = [
+            "I found some beautiful handmade pottery perfect for your kitchen!",
+            "Based on your style, I recommend these unique pieces:",
+            "Here are some trending items from local artisans:",
+            "I've curated these items based on your preferences:",
+            "These handcrafted pieces match your search perfectly:"
+        ];
+
+        // Render products
+        function renderProducts(productsToShow = products) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            productsToShow.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-image">
+                        ${product.aiRecommended ? '<div class="ai-recommendation">AI Pick</div>' : ''}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.title}</h3>
+                        <p class="artisan-name">by ${product.artisan}</p>
+                        <div class="product-price">${product.price}</div>
+                        <div class="product-tags">
+                            ${product.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        </div>
+                        <button class="add-to-cart" onclick="addToCart(${product.id})">Add to Cart</button>
+                    </div>
+                `;
+                
+                // Add click animation
+                productCard.addEventListener('click', function(e) {
+                    if (!e.target.classList.contains('add-to-cart')) {
+                        this.style.transform = 'scale(0.98)';
+                        setTimeout(() => {
+                            this.style.transform = '';
+                            showAIMessage("Let me show you more details about this beautiful piece!");
+                        }, 150);
+                    }
+                });
+
+                grid.appendChild(productCard);
+            });
+        }
+
+        // AI Assistant functionality
+        let chatVisible = false;
+
+        document.getElementById('aiAssistant').addEventListener('click', function() {
+            const chatBubble = document.getElementById('chatBubble');
+            chatVisible = !chatVisible;
+            chatBubble.style.display = chatVisible ? 'block' : 'none';
+            
+            if (chatVisible) {
+                setTimeout(() => {
+                    showAIMessage("How can I help you find the perfect handmade item today?");
+                }, 500);
+            }
+        });
+
+        // AI Search functionality
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const query = this.value.toLowerCase();
+                let filteredProducts = products;
+
+                if (query.includes('pottery') || query.includes('ceramic')) {
+                    filteredProducts = products.filter(p => p.category === 'pottery');
+                } else if (query.includes('wood')) {
+                    filteredProducts = products.filter(p => p.category === 'wood');
+                } else if (query.includes('jewelry')) {
+                    filteredProducts = products.filter(p => p.category === 'jewelry');
+                } else if (query.includes('textile') || query.includes('blanket')) {
+                    filteredProducts = products.filter(p => p.category === 'textiles');
+                }
+
+                renderProducts(filteredProducts);
+                showAIMessage(aiResponses[Math.floor(Math.random() * aiResponses.length)]);
+            }
+        });
+
+        // Filter functionality
+        document.querySelectorAll('.filter-option input').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                let filteredProducts = products;
+                
+                if (document.querySelector('input[type="checkbox"]:checked')) {
+                    const checkedFilters = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+                        .map(cb => cb.nextElementSibling.textContent.toLowerCase());
+                    
+                    if (checkedFilters.includes('recommended for you')) {
+                        filteredProducts = filteredProducts.filter(p => p.aiRecommended);
+                    }
+                }
+                
+                renderProducts(filteredProducts);
+                showAIMessage("I've updated the results based on your preferences!");
+            });
+        });
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            showAIMessage(`Great choice! I've added "${product.title}" to your cart. Would you like to see similar items?`);
+            
+            // Add visual feedback
+            event.target.style.background = 'linear-gradient(45deg, #27ae60, #2ecc71)';
+            event.target.textContent = 'Added! ✓';
+            
+            setTimeout(() => {
+                event.target.style.background = 'linear-gradient(45deg, #2ecc71, #27ae60)';
+                event.target.textContent = 'Add to Cart';
+            }, 2000);
+        }
+
+        function showAIMessage(message) {
+            const chatBubble = document.getElementById('chatBubble');
+            chatBubble.textContent = message;
+            chatBubble.style.display = 'block';
+            
+            // Auto-hide after 4 seconds
+            setTimeout(() => {
+                if (!chatVisible) {
+                    chatBubble.style.display = 'none';
+                }
+            }, 4000);
+        }
+
+        // Initialize the marketplace
+        renderProducts();
+
+        // Simulate AI learning and recommendations
+        setInterval(() => {
+            const aiPicks = products.filter(p => p.aiRecommended);
+            if (Math.random() > 0.7 && aiPicks.length > 0) {
+                const randomPick = aiPicks[Math.floor(Math.random() * aiPicks.length)];
+                showAIMessage(`🔥 Trending now: "${randomPick.title}" - customers love this piece!`);
+            }
+        }, 15000);
+
+        // Add some interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stats on load
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach((stat, index) => {
+                setTimeout(() => {
+                    stat.style.animation = 'pulse 1s ease-in-out';
+                }, index * 200);
+            });
+        });
+
+        // Simulate real-time updates
+        setTimeout(() => {
+            showAIMessage("Welcome to ArtisanAI! I've personalized your homepage based on local artisans. ✨");
+        }, 2000);
+    </script>
+</body>
+</html>
